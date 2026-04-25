@@ -22,7 +22,7 @@ spec:
     spec:
       containers:
         - name: trend-app
-          image: deepanlm10/trend-app:latest
+          image: deepanlm10/trends:latest
           imagePullPolicy: Always
           ports:
             - containerPort: 3000

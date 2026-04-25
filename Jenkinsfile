@@ -4,7 +4,7 @@ pipeline {
     environment {
         DOCKERHUB_CREDENTIALS = credentials('dockerhub-credentials')
         DOCKERHUB_USERNAME    = 'deepanlm10'
-        IMAGE_NAME            = 'trend-app'
+        IMAGE_NAME            = 'trends'
         IMAGE_TAG             = "${BUILD_NUMBER}"
 
         EKS_CLUSTER_NAME      = 'trend-eks-cluster'

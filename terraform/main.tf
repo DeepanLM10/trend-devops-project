@@ -52,8 +52,8 @@ resource "aws_subnet" "public" {
   map_public_ip_on_launch = true
 
   tags = {
-    Name                                      = "${var.project_name}-public-subnet-${count.index + 1}"
-    "kubernetes.io/role/elb"                 = "1"
+    Name                                            = "${var.project_name}-public-subnet-${count.index + 1}"
+    "kubernetes.io/role/elb"                       = "1"
     "kubernetes.io/cluster/${var.eks_cluster_name}" = "shared"
   }
 }
@@ -164,36 +164,32 @@ set -e
 apt update -y
 apt install -y curl unzip wget gnupg software-properties-common apt-transport-https ca-certificates
 
-# Docker
 apt install -y docker.io
 systemctl enable docker
 systemctl start docker
 usermod -aG docker ubuntu
 
-# Java
 apt install -y openjdk-17-jdk
 
-# Jenkins
 curl -fsSL https://pkg.jenkins.io/debian-stable/jenkins.io-2023.key | tee /usr/share/keyrings/jenkins-keyring.asc > /dev/null
 echo deb [signed-by=/usr/share/keyrings/jenkins-keyring.asc] https://pkg.jenkins.io/debian-stable binary/ | tee /etc/apt/sources.list.d/jenkins.list > /dev/null
+
 apt update -y
 apt install -y jenkins
 usermod -aG docker jenkins
 systemctl enable jenkins
 systemctl start jenkins
 
-# AWS CLI
 curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "/tmp/awscliv2.zip"
 unzip /tmp/awscliv2.zip -d /tmp
 /tmp/aws/install
 
-# kubectl
-curl -LO "https://dl.k8s.io/release/v1.29.0/bin/linux/amd64/kubectl"
+curl -LO "https://dl.k8s.io/release/v1.34.0/bin/linux/amd64/kubectl"
 install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl
 
-# Terraform
 wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor | tee /usr/share/keyrings/hashicorp-archive-keyring.gpg > /dev/null
 echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com jammy main" | tee /etc/apt/sources.list.d/hashicorp.list
+
 apt update -y
 apt install -y terraform
 
@@ -230,7 +226,7 @@ resource "aws_iam_role_policy_attachment" "eks_cluster_policy" {
 resource "aws_eks_cluster" "main" {
   name     = var.eks_cluster_name
   role_arn = aws_iam_role.eks_cluster_role.arn
-  version  = "1.29"
+  version  = "1.34"
 
   vpc_config {
     subnet_ids              = aws_subnet.public[*].id
@@ -288,6 +284,8 @@ resource "aws_eks_node_group" "main" {
   instance_types = [var.node_instance_type]
   capacity_type  = "ON_DEMAND"
 
+  ami_type = "AL2023_x86_64_STANDARD"
+
   scaling_config {
     desired_size = 2
     min_size     = 1
@@ -304,3 +302,4 @@ resource "aws_eks_node_group" "main" {
     Name = "${var.project_name}-eks-node-group"
   }
 }
+
